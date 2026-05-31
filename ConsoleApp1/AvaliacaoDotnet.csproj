@@ -46,15 +46,29 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="GeradorTxt\Models.cs" />
+    <Compile Include="Application\AppConfig.cs" />
+    <Compile Include="Application\ArquivoGeracaoService.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="GeradorTxt\GeradorArquivoBase.cs" />
-    <Compile Include="GeradorTxt\JsonRepository.cs" />
     <Compile Include="GeradorTxt\MainConsole.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.csproj">
+      <Project>{3A1C6A5D-0366-4F9A-973D-5CBD763CA3DE}</Project>
+      <Name>Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Repository\Repository.csproj">
+      <Project>{dc15b46d-25cb-45c0-abe0-b60807e2b03d}</Project>
+      <Name>Repository</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Service\Service.csproj">
+      <Project>{8BFC235C-7DF5-484A-8F14-A1C2B4832219}</Project>
+      <Name>Service</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,83 +1,38 @@
+using GeradorTxt.Application;
 using System;
 using System.IO;
 
 namespace GeradorTxt
 {
-    /// <summary>
-    /// Responsável por interagir com o usuário via console.
-    /// </summary>
     public static class MainConsole
     {
-        private static string _jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "base-dados.json");
-        private static string _outputDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "out");
+        private static readonly AppConfig _config = new AppConfig();
+        private static readonly ArquivoGeracaoService _service = new ArquivoGeracaoService(_config);
 
         public static void Run()
         {
-            Directory.CreateDirectory(_outputDir);
+            Directory.CreateDirectory(_config.OutputDir);
+
             while (true)
             {
-                Console.WriteLine();
-                Console.WriteLine("Menu");
-                Console.WriteLine("1. Configurar arquivo .json (base de dados)");
-                Console.WriteLine("2. Configurar diretório de output");
-                Console.WriteLine("3. Gerar arquivo");
-                Console.WriteLine("0. Sair");
-                Console.Write("Opção: ");
+                ExibirMenu();
 
-                var opt = Console.ReadLine();
+                var opcao = Console.ReadLine();
                 Console.WriteLine();
+                Console.Clear();
 
-                switch (opt)
+                switch (opcao)
                 {
                     case "1":
-                        Console.Write("Informe o caminho completo do arquivo .json: ");
-                        var jp = Console.ReadLine();
-                        if (!string.IsNullOrWhiteSpace(jp) && File.Exists(jp))
-                        {
-                            _jsonPath = jp;
-                            Console.WriteLine("OK! JSON configurado: " + _jsonPath);
-                        }
-                        else
-                        {
-                            Console.WriteLine("Caminho inválido ou arquivo não encontrado.");
-                        }
+                        ConfigurarJson();
                         break;
 
                     case "2":
-                        Console.Write("Informe o diretório de saída para o .txt: ");
-                        var od = Console.ReadLine();
-                        if (!string.IsNullOrWhiteSpace(od))
-                        {
-                            _outputDir = od;
-                            Directory.CreateDirectory(_outputDir);
-                            Console.WriteLine("OK! Diretório de saída configurado: " + _outputDir);
-                        }
-                        else
-                        {
-                            Console.WriteLine("Diretório inválido.");
-                        }
+                        ConfigurarOutput();
                         break;
 
                     case "3":
-                        Console.Write("Gerar arquivo");
-                        try
-                        {
-                            var gerador = new GeradorArquivoBase();
-
-                            var dados = JsonRepository.LoadEmpresas(_jsonPath);
-
-                            var fileName = $"saida_leiaute_versão 01_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
-
-                            var fullPath = Path.Combine(_outputDir, fileName);
-
-                            gerador.Gerar(dados, fullPath);
-
-                            Console.WriteLine("Arquivo gerado em: " + fullPath);
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine("Erro ao gerar arquivo: " + ex.Message);
-                        }
+                        GerarArquivo();
                         break;
 
                     case "0":
@@ -85,9 +40,102 @@ namespace GeradorTxt
 
                     default:
                         Console.WriteLine("Opção inválida.");
+                        AguardaAcao();
                         break;
                 }
             }
+        }
+
+        private static void ExibirMenu()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Menu");
+            Console.WriteLine($"1. Configurar arquivo .json (base de dados) | Caminho atual: {_service.ObterJsonAtual()}");
+            Console.WriteLine($"2. Configurar diretório de output | Caminho atual: {_service.ObterOutputAtual()}");
+            Console.WriteLine("3. Gerar arquivo");
+            Console.WriteLine("0. Sair");
+            Console.Write("Opção: ");
+        }
+
+        private static void ConfigurarJson()
+        {
+            Console.Write("Informe o caminho do JSON (ENTER mantém): ");
+            var caminho = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(caminho))
+            {
+                Console.WriteLine("Mantido: " + _service.ObterJsonAtual());
+                AguardaAcao();
+                return;
+            }
+
+            try
+            {
+                _service.ConfigurarJson(caminho);
+                Console.WriteLine("OK! JSON configurado.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erro: " + ex.Message);
+            }
+
+            AguardaAcao();
+        }
+
+        private static void ConfigurarOutput()
+        {
+            Console.Write("Informe o diretório de saída (ENTER mantém): ");
+            var caminho = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(caminho))
+            {
+                Console.WriteLine("Mantido: " + _service.ObterOutputAtual());
+                AguardaAcao();
+                return;
+            }
+
+            try
+            {
+                _service.ConfigurarOutput(caminho);
+                Console.WriteLine("OK! Diretório configurado.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erro: " + ex.Message);
+            }
+
+            AguardaAcao();
+        }
+        private static void GerarArquivo()
+        {
+            try
+            {
+                Console.Write("Informe a versão do leiaute (1 ou 2): ");
+                var versaoTexto = Console.ReadLine();
+
+                if (!int.TryParse(versaoTexto, out var versaoLayout))
+                {
+                    Console.WriteLine("Versão inválida.");
+                    AguardaAcao();
+                    return;
+                }
+
+                var caminhoGerado = _service.GerarArquivo(versaoLayout);
+                Console.WriteLine("Arquivo gerado em: " + caminhoGerado);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erro ao gerar arquivo: " + ex.Message);
+            }
+
+            AguardaAcao();
+        }
+
+        private static void AguardaAcao()
+        {
+            Console.WriteLine("\nPressione uma tecla para continuar...");
+            Console.ReadLine();
+            Console.Clear();
         }
     }
 }
